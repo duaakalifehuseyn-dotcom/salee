@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dealers — Local Version</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --accent:#ff6b6b;
+      --dark:#111827;
+      --muted:#6b7280;
+      --card-radius:12px;
+    }
+    body{
+      background:#f8fafc;
+      color:var(--dark);
+      font-family: "Segoe UI", Tahoma, "Helvetica Neue", Arial;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* Navbar */
+    .navbar-brand { font-weight:700; letter-spacing:0.2px; }
+    .nav-link { color:var(--muted) !important; }
+    .btn-accent { background:var(--accent); color:#fff; border:none; }
+    .btn-outline-accent { border-color:var(--accent); color:var(--accent); background:transparent; }
+
+    /* Hero */
+    .hero {
+      background:linear-gradient(90deg, rgba(0,0,0,0.05), rgba(255,255,255,0.02));
+      padding:5.5rem 0;
+    }
+    .hero .title { font-size:2.1rem; font-weight:800; }
+    .hero .subtitle { color:var(--muted); margin-top:0.6rem; }
+
+    /* Dealers grid */
+    .dealers-grid {
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+      gap:1.25rem;
+    }
+    .dealer-card{
+      background:#fff;
+      border-radius:var(--card-radius);
+      box-shadow: 0 6px 18px rgba(15,23,42,0.06);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      transition:transform .18s ease, box-shadow .18s ease;
+    }
+    .dealer-card:hover { transform:translateY(-6px); box-shadow:0 18px 40px rgba(15,23,42,0.08); }
+    .dealer-card .thumb { width:100%; height:180px; object-fit:cover; display:block; }
+    .dealer-card .card-body { padding:1rem 1rem; flex:1 1 auto; display:flex; flex-direction:column; }
+    .dealer-title { font-weight:700; margin-bottom:.35rem; }
+    .dealer-desc { font-size:.93rem; color:var(--muted); margin-bottom: .8rem; flex:1 1 auto; }
+    .dealer-meta { display:flex; gap:.5rem; align-items:center; justify-content:flex-start; margin-bottom:.8rem; }
+
+    .price { font-weight:800; font-size:1.05rem; color:var(--dark); }
+    .old-price { text-decoration:line-through; color: #a0a0a0; font-size:.9rem; margin-right:.5rem; }
+
+    /* Offcanvas cart styling */
+    .offcanvas-cart .offcanvas-header { border-bottom:1px solid #eef2f7; }
+    .cart-item { display:flex; gap: .8rem; align-items:center; margin-bottom:.8rem; }
+    .cart-thumb { width:64px; height:64px; border-radius:8px; object-fit:cover; }
+    .qty-control { display:inline-flex; align-items:center; gap:.35rem; }
+    .qty-control button { width:30px; height:30px; padding:0; display:inline-grid; place-items:center; border-radius:6px; border:1px solid #e6e9ef; background:white; }
+
+    /* Responsive tweaks */
+    @media (max-width:576px){
+      .hero .title{ font-size:1.6rem; }
+      .dealer-card .thumb{ height:150px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg bg-white sticky-top shadow-sm">
+    <div class="container">
+      <a class="navbar-brand" href="#">BrandLogo</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
+          <li class="nav-item"><a class="nav-link" href="#dealers">Offers</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+          <li class="nav-item ms-3">
+            <button id="cartBtn" class="btn btn-accent" data-bs-toggle="offcanvas" data-bs-target="#cartCanvas" aria-controls="cartCanvas">
+              Cart <span id="cartCountBadge" class="badge bg-white text-dark ms-2">0</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-7">
+          <h1 class="title">Welcome to Our Offers Page</h1>
+          <p class="subtitle">Here you can find the best deals and products — browse and add to your cart easily.</p>
+          <div class="mt-4">
+            <a href="#dealers" class="btn btn-outline-accent me-2">Browse Offers</a>
+            <a href="#contact" class="btn btn-link">Contact Us</a>
+          </div>
+        </div>
+        <div class="col-lg-5 text-center">
+          <img src="./img/person_transparent.png.webp" alt="hero" class="img-fluid rounded" style="max-height:320px; object-fit:cover;">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- DEALERS / PRODUCTS SECTION -->
+  <section id="dealers" class="py-5">
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Offers</h2>
+        <p class="text-muted mb-0">Everything you need in one place</p>
+      </div>
+
+      <div id="dealersGrid" class="dealers-grid">
+
+        <!-- Card 1 -->
+        <div class="dealer-card" data-id="p1" data-title="Offer Product 1" data-price="89.00" data-image="">
+          <img class="thumb" src="./img/product_1.jpg.webp" alt="p1">
+          <div class="card-body">
+            <div class="dealer-title">Product 1</div>
+            <div class="dealer-desc">Excellent quality and fast delivery.</div>
+            <div class="dealer-meta">
+              <div class="old-price">120.00$</div>
+              <div class="price">89.00$</div>
+            </div>
+            <div class="mt-2 d-flex gap-2">
+              <button class="btn btn-sm btn-outline-accent add-to-cart w-100">Add to Cart</button>
+              <a href="#" class="btn btn-sm btn-light w-100">Details</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="dealer-card" data-id="p2" data-title="Offer Product 2" data-price="59.00" data-image="">
+          <img class="thumb" src="./img/product_2.jpg.webp" alt="p2">
+          <div class="card-body">
+            <div class="dealer-title">Product 2</div>
+            <div class="dealer-desc">High quality and reliable.</div>
+            <div class="dealer-meta">
+              <div class="old-price">75.00$</div>
+              <div class="price">59.00$</div>
+            </div>
+            <div class="mt-2 d-flex gap-2">
+              <button class="btn btn-sm btn-outline-accent add-to-cart w-100">Add to Cart</button>
+              <a href="#" class="btn btn-sm btn-light w-100">Details</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="dealer-card" data-id="p3" data-title="Offer Product 3" data-price="129.00" data-image="">
+          <img class="thumb" src="./img/product_1.jpg.webp" alt="p3">
+          <div class="card-body">
+            <div class="dealer-title">Product 3</div>
+            <div class="dealer-desc">Premium choice for those who want the best.</div>
+            <div class="dealer-meta">
+              <div class="old-price">150.00$</div>
+              <div class="price">129.00$</div>
+            </div>
+            <div class="mt-2 d-flex gap-2">
+              <button class="btn btn-sm btn-outline-accent add-to-cart w-100">Add to Cart</button>
+              <a href="#" class="btn btn-sm btn-light w-100">Details</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="dealer-card" data-id="p4" data-title="Offer Product 4" data-price="42.00" data-image="">
+          <img class="thumb" src="./img/product_3.jpg.webp" alt="p4">
+          <div class="card-body">
+            <div class="dealer-title">Product 4</div>
+            <div class="dealer-desc">Practical product with competitive price.</div>
+            <div class="dealer-meta">
+              <div class="old-price">60.00$</div>
+              <div class="price">42.00$</div>
+            </div>
+            <div class="mt-2 d-flex gap-2">
+              <button class="btn btn-sm btn-outline-accent add-to-cart w-100">Add to Cart</button>
+              <a href="#" class="btn btn-sm btn-light w-100">Details</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT + CONTACT -->
+  <section id="about" class="py-4 bg-white border-top">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-md-6">
+          <h3>About Us</h3>
+          <p class="text-muted">We offer the best deals from local and international suppliers. Simple platform to browse and buy easily.</p>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <a href="#contact" class="btn btn-outline-accent">Contact Now</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer id="contact" class="py-4 text-muted">
+    <div class="container d-flex justify-content-between align-items-center">
+      <div>© 2025 BrandLogo. All rights reserved.</div>
+      <div>Contact us: <a href="mailto:DUAAKHALIFA@.com">DUAAKHALIFA@.com</a></div>
+    </div>
+  </footer>
+
+  <!-- OFFCANVAS CART -->
+  <div class="offcanvas offcanvas-end offcanvas-cart" tabindex="-1" id="cartCanvas" aria-labelledby="cartCanvasLabel">
+    <div class="offcanvas-header">
+      <h5 id="cartCanvasLabel" class="offcanvas-title">Shopping Cart</h5>
+      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column">
+      <div id="cartItemsList" class="mb-3"></div>
+
+      <div class="mt-auto">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="text-muted">Subtotal</div>
+          <div id="cartSubtotal" class="fw-bold">0.00$</div>
+        </div>
+        <div class="d-grid gap-2">
+          <button id="checkoutBtn" class="btn btn-accent">Checkout</button>
+          <button id="clearCartBtn" class="btn btn-outline-secondary">Clear Cart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap  -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- cart functionality -->
+  <script>
+    (function(){
+      // عناصر واجهة المستخدم
+      const addButtons = () => Array.from(document.querySelectorAll('.add-to-cart'));
+      const cartListEl = document.getElementById('cartItemsList');
+      const cartCountBadge = document.getElementById('cartCountBadge');
+      const cartSubtotalEl = document.getElementById('cartSubtotal');
+      const clearCartBtn = document.getElementById('clearCartBtn');
+      const checkoutBtn = document.getElementById('checkoutBtn');
+
+      // نموذج البيانات في localStorage
+      const STORAGE_KEY = 'local_dealers_cart_v1';
+
+      // احصل على المنتجات من DOM (بطاقات)
+      function getAllProductData() {
+        const cards = Array.from(document.querySelectorAll('.dealer-card'));
+        return cards.map(card => ({
+          id: card.dataset.id,
+          title: card.dataset.title,
+          price: parseFloat(card.dataset.price),
+          image: card.dataset.image
+        }));
+      }
+
+      // حالة السلة
+      let cart = loadCart();
+
+      // تحميل من localStorage
+      function loadCart(){
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if(!raw) return {};
+          const parsed = JSON.parse(raw);
+          if (typeof parsed === 'object' && parsed !== null) return parsed;
+          return {};
+        } catch (e) {
+          console.error;
+          return {};
+        }
+      }
+
+      function saveCart(){
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+      }
+
+      // تحديث شمار السلة (badge)
+      function updateCartBadge(){
+        const totalCount = Object.values(cart).reduce((s,it)=> s + it.qty, 0);
+        cartCountBadge.textContent = totalCount;
+      }
+
+      // حساب الإجمالي
+      function computeSubtotal(){
+        const subtotal = Object.values(cart).reduce((s,it)=> s + it.qty * it.price, 0);
+        return subtotal;
+      }
+
+      // إعادة عناصر السلة داخل offcanvas
+      function renderCart(){
+        cartListEl.innerHTML = '';
+        const keys = Object.keys(cart);
+        if(keys.length === 0){
+          cartListEl.innerHTML = '<div class="text-center text-muted py-4">السلة فارغة</div>';
+        } else {
+          keys.forEach(id => {
+            const item = cart[id];
+            const wrapper = document.createElement('div');
+            wrapper.className = 'cart-item';
+            wrapper.innerHTML = `
+              <img class="cart-thumb" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}">
+              <div class="flex-grow-1">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div class="fw-bold">${escapeHtml(item.title)}</div>
+                  <div class="text-muted small">${(item.price).toFixed(2)}$</div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                  <div class="qty-control">
+                    <button class="btn-decrease btn btn-sm" data-id="${escapeHtml(id)}">−</button>
+                    <span class="px-2">${item.qty}</span>
+                    <button class="btn-increase btn btn-sm" data-id="${escapeHtml(id)}">+</button>
+                  </div>
+                  <div>
+                    <button class="btn btn-link btn-sm text-danger remove-item" data-id="${escapeHtml(id)}">حذف</button>
+                  </div>
+                </div>
+              </div>
+            `;
+            cartListEl.appendChild(wrapper);
+          });
+        }
+        cartSubtotalEl.textContent = computeSubtotal().toFixed(2) + '$';
+        updateCartBadge();
+        attachCartItemHandlers();
+      }
+
+      // أحداث على عناصر داخل السلة (زيادة/نقص/حذف)
+      function attachCartItemHandlers(){
+        const incBtns = Array.from(document.querySelectorAll('.btn-increase'));
+        const decBtns = Array.from(document.querySelectorAll('.btn-decrease'));
+        const remBtns = Array.from(document.querySelectorAll('.remove-item'));
+
+        incBtns.forEach(b => b.addEventListener('click', e => {
+          const id = e.currentTarget.dataset.id;
+          if(cart[id]) { cart[id].qty += 1; saveCart(); renderCart(); }
+        }));
+        decBtns.forEach(b => b.addEventListener('click', e => {
+          const id = e.currentTarget.dataset.id;
+          if(cart[id]) {
+            cart[id].qty = Math.max(1, cart[id].qty - 1);
+            saveCart(); renderCart();
+          }
+        }));
+        remBtns.forEach(b => b.addEventListener('click', e => {
+          const id = e.currentTarget.dataset.id;
+          if(cart[id]) { delete cart[id]; saveCart(); renderCart(); }
+        }));
+      }
+//أزرار إضافة إلى السلة
+      function attachAddButtons(){
+        const btns = addButtons();
+        btns.forEach(btn => {
+          btn.addEventListener('click', function(e){
+            const card = e.currentTarget.closest('.dealer-card');
+            if(!card) return;
+            const id = card.dataset.id;
+            const title = card.dataset.title;
+            const price = parseFloat(card.dataset.price);
+            const image = card.dataset.image;
+
+            if(cart[id]){
+              cart[id].qty += 1;
+            } else {
+              cart[id] = { id, title, price, image, qty: 1 };
+            }
+            saveCart();
+            renderCart();
+
+            // فتح offcanvas تلقائيا
+            const offcanvasEl = document.getElementById('cartCanvas');
+            const bsOff = bootstrap.Offcanvas.getOrCreateInstance(offcanvasEl);
+            bsOff.show();
+          });
+        });
+      }
+
+      // مسح السلة
+      clearCartBtn.addEventListener('click', function(){
+        cart = {};
+        saveCart();
+        renderCart();
+      });
+
+      //dafy
+      checkoutBtn.addEventListener('click', function(){
+        if(Object.keys(cart).length === 0){
+          alert('السلة فارغة.');
+          return;
+        }
+        
+        const total = computeSubtotal().toFixed(2);
+        if(confirm('المجموع: ' + total + '$\nتابع لإتمام الدفع (محاكي)؟')){
+          
+
+          cart = {};
+          saveCart();
+          renderCart();
+          alert('تمت عملية الدفع (محاكاة). شكرًا لك!');
+          const offcanvasEl = document.getElementById('cartCanvas');
+          const bsOff = bootstrap.Offcanvas.getOrCreateInstance(offcanvasEl);
+          bsOff.hide();
+        }
+      });
+
+      // التهيئة
+      function init(){
+      
+        attachAddButtons();
+        renderCart();
+
+      }
+
+      // مساعدة: منع XSS للـ attributes النصية
+      function escapeHtml(unsafe) {
+        return String(unsafe)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      // تشغيل
+      init();
+    })();
+  </script>
+</body>
+</html>
